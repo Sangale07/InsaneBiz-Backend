@@ -1,0 +1,5 @@
+firstName,lastName,email,phone,department,designation,role,officeCode,joiningDate,employmentType
+John,Doe,john.doe@company.com,+919876543210,ENG,Senior Software Engineer,Senior Engineer,HQ,2025-01-15,FULL_TIME
+Jane,Smith,jane.smith@company.com,+919876543211,HR,HR Manager,Manager,HQ,2025-01-20,FULL_TIME
+Bob,Johnson,bob.johnson@company.com,+919876543212,ENG,Software Engineer,Engineer,HQ,2025-02-01,FULL_TIME
+Alice,Williams,alice.williams@company.com,+919876543213,SALES,Sales Executive,Executive,MUM,2025-02-15,CONTRACT

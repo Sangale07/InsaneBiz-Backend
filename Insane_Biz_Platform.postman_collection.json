@@ -1,0 +1,247 @@
+{
+  "info": {
+    "name": "Insane Biz Platform - Authentication Flow",
+    "description": "Complete authentication and tenant onboarding flow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "superAdminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "masterAdminToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Sign Up (Tenant Enquiry)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"companyName\": \"Test Company\",\n  \"contactPerson\": \"Jane Smith\",\n  \"email\": \"jane@testco.com\",\n  \"phone\": \"+1234567890\",\n  \"industry\": \"Technology\",\n  \"country\": \"United States\",\n  \"state\": \"California\",\n  \"city\": \"San Francisco\",\n  \"message\": \"Testing the signup flow\",\n  \"source\": \"Website\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/signup",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "auth", "signup"]
+        },
+        "description": "Submit a tenant enquiry (no authentication required)"
+      }
+    },
+    {
+      "name": "2. SuperAdmin Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.collectionVariables.set(\"superAdminToken\", jsonData.token);",
+              "    console.log(\"SuperAdmin token saved:\", jsonData.token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"superadmin@platform.com\",\n  \"password\": \"Admin123!\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "auth", "login"]
+        },
+        "description": "Login as SuperAdmin. Token is automatically saved to collection variable."
+      }
+    },
+    {
+      "name": "3. View Enquiries",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{superAdminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/enquiries",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "enquiries"]
+        },
+        "description": "View all tenant enquiries (SuperAdmin only)"
+      }
+    },
+    {
+      "name": "4. Provision Tenant (Creates Credentials)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{superAdminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenantCode\": \"TESTCO\",\n  \"name\": \"Test Company\",\n  \"industry\": \"Technology\",\n  \"subscriptionExpiry\": \"2026-12-31\",\n  \"maxHeadcount\": 50,\n  \"moduleDefaults\": [\"HRMS\", \"CRM\"],\n  \"autoAuthorizerForManager\": true,\n  \"multiOfficeEnabled\": true,\n  \"employeeIdCompanyEnabled\": false,\n  \"masterAdminFirstName\": \"Jane\",\n  \"masterAdminLastName\": \"Smith\",\n  \"masterAdminEmail\": \"jane@testco.com\",\n  \"masterAdminPhone\": \"+1234567890\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tenants/provision",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "tenants", "provision"]
+        },
+        "description": "Provision a new tenant with Master Admin. CHECK CONSOLE LOGS for temporary password!"
+      }
+    },
+    {
+      "name": "5. Master Admin Login (First Time)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.collectionVariables.set(\"masterAdminToken\", jsonData.token);",
+              "    console.log(\"Master Admin token saved:\", jsonData.token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"jane@testco.com\",\n  \"password\": \"PASTE_TEMP_PASSWORD_HERE\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "auth", "login"]
+        },
+        "description": "Login as Master Admin with temporary password from console logs"
+      }
+    },
+    {
+      "name": "6. Change Password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{masterAdminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"oldPassword\": \"PASTE_TEMP_PASSWORD_HERE\",\n  \"newPassword\": \"MySecurePassword123!\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/change-password",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "auth", "change-password"]
+        },
+        "description": "Change temporary password to a secure password"
+      }
+    },
+    {
+      "name": "7. Login with New Password",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.collectionVariables.set(\"masterAdminToken\", jsonData.token);",
+              "    console.log(\"New Master Admin token saved:\", jsonData.token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"jane@testco.com\",\n  \"password\": \"MySecurePassword123!\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "auth", "login"]
+        },
+        "description": "Login with the new password"
+      }
+    },
+    {
+      "name": "8. Get Tenant Details",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{masterAdminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/tenants/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "tenants", "1"]
+        },
+        "description": "Get tenant details (Master Admin can view their own tenant)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+ALTER TABLE departments MODIFY COLUMN status ENUM('active','inactive','expired','pending');

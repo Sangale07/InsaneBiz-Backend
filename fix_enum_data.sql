@@ -1,0 +1,2 @@
+-- Fix Enum Case Sensitivity Issue
+-- Run this SQL in your MySQL database

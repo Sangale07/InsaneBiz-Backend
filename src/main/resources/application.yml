@@ -1,0 +1,128 @@
+# ============================================
+# Insane Biz Platform - Application Configuration
+# ============================================
+
+spring:
+  application:
+    name: insane-biz-platform
+  
+  # ============================================
+  # Database Configuration
+  # ============================================
+  datasource:
+    url: jdbc:mysql://localhost:3306/insanebiz_platform?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  
+  # ============================================
+  # JPA/Hibernate Configuration
+  # ============================================
+  jpa:
+    hibernate:
+      ddl-auto: validate  # Use Flyway for schema management
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+        use_sql_comments: false
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+    open-in-view: false
+  
+  # ============================================
+  # Flyway Migration Configuration
+  # ============================================
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+  
+  # ============================================
+  # Cache Configuration
+  # ============================================
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=300s
+    cache-names:
+      - permissions
+      - designations
+      - departments
+
+# ============================================
+# Server Configuration
+# ============================================
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: never
+
+# ============================================
+# Logging Configuration
+# ============================================
+logging:
+  level:
+    root: INFO
+    com.insanebiz.platform: INFO
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.hibernate.SQL: INFO
+    org.hibernate.type.descriptor.sql.BasicBinder: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# ============================================
+# JWT Configuration
+# ============================================
+jwt:
+  secret: ${JWT_SECRET:insanebiz-platform-secret-key-change-in-production-minimum-256-bits-required-for-hs256-algorithm}
+  expiration: 86400000  # 24 hours in milliseconds (24 * 60 * 60 * 1000)
+  issuer: insane-biz-platform
+
+# ============================================
+# Application Configuration
+# ============================================
+app:
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:4200}
+  security:
+    public-endpoints:
+      - /api/v1/public/**
+      - /api/v1/auth/login
+      - /swagger-ui/**
+      - /v3/api-docs/**
+      - /actuator/health
+
+# ============================================
+# SpringDoc OpenAPI Configuration
+# ============================================
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+    display-request-duration: true
+    doc-expansion: none
+  show-actuator: false
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json

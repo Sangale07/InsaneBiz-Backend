@@ -1,0 +1,1 @@
+ALTER TABLE authorizers MODIFY COLUMN status ENUM('active','inactive','expired','pending');
